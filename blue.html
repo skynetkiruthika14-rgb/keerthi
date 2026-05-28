@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>RD College of Education | 3D Prestige Showcase</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a1a;
+            overflow: hidden;
+            color: #ffffff;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at 30% 20%, 
+                                        rgba(88, 28, 135, 0.85),
+                                        rgba(49, 10, 101, 0.9),
+                                        rgba(2, 0, 36, 0.98));
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 60% 40%, rgba(100, 80, 255, 0.15), rgba(75, 0, 130, 0.45), #0a0518);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            display: block;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .ui-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        /* Glitter Trail Canvas - Refined golden effect only (No background particles) */
+        #glitter-trail-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .brand-bar {
+            position: fixed;
+            top: 28px;
+            left: 32px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            z-index: 30;
+            pointer-events: auto;
+            background: transparent;
+            backdrop-filter: none;
+            border-radius: 0;
+            border: none;
+            box-shadow: none;
+            padding: 0;
+            transform: translateX(0);
+            will-change: left;
+        }
+
+        .brand-logo {
+            height: 48px;
+            width: auto;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(100, 70, 220, 0.5);
+        }
+
+        .brand-title {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #9b59b6, #5dade2, #6c3483);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            white-space: nowrap;
+        }
+
+        .menu-trigger {
+            position: fixed;
+            top: 28px;
+            right: 32px;
+            width: 56px;
+            height: 56px;
+            background: rgba(35, 15, 70, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 30px;
+            border: 1px solid rgba(100, 70, 220, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 40;
+            pointer-events: auto;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            will-change: right;
+        }
+
+        .menu-trigger:hover {
+            background: rgba(100, 70, 220, 0.35);
+            border-color: #5dade2;
+            transform: scale(1.05);
+        }
+
+        .menu-icon {
+            font-size: 28px;
+            color: #a569bd;
+        }
+
+        .menu-close-btn {
+            position: absolute;
+            top: 32px;
+            right: 40px;
+            width: 52px;
+            height: 52px;
+            background: rgba(100, 70, 220, 0.35);
+            backdrop-filter: blur(12px);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 110;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+            font-size: 26px;
+        }
+
+        .menu-close-btn:hover {
+            background: rgba(100, 70, 220, 0.7);
+            transform: scale(1.05);
+            border-color: #a78bfa;
+        }
+
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(25, 5, 55, 0.96);
+            backdrop-filter: blur(22px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            pointer-events: none;
+        }
+
+        .menu-overlay.open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 24px;
+            max-width: 1100px;
+            width: 85%;
+            padding: 20px;
+        }
+
+        .menu-card {
+            background: rgba(60, 30, 100, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 28px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease-out;
+            border: 1px solid rgba(100, 70, 220, 0.5);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: menuCardPop 0.5s forwards;
+        }
+
+        @keyframes menuCardPop {
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .menu-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            background: rgba(90, 50, 160, 0.45);
+            border-color: #5dade2;
+            box-shadow: 0 20px 30px -10px rgba(100, 70, 220, 0.6);
+        }
+
+        .menu-card i {
+            font-size: 2.4rem;
+            color: #a569bd;
+            margin-bottom: 12px;
+        }
+
+        .menu-card span {
+            font-weight: 600;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            color: #d2b4de;
+        }
+
+        .sections-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            z-index: 15;
+            pointer-events: none;
+        }
+
+        .section {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(100%);
+            transition: transform 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.1), opacity 0.6s ease;
+            pointer-events: none;
+            overflow-y: auto;
+            padding: 100px 8% 80px;
+        }
+
+        .section.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .section::-webkit-scrollbar {
+            width: 5px;
+        }
+        .section::-webkit-scrollbar-track { background: #2a1a3a; border-radius: 10px; }
+        .section::-webkit-scrollbar-thumb { background: #5dade2; border-radius: 10px; }
+
+        .glass-card {
+            background: rgba(35, 12, 60, 0.75);
+            backdrop-filter: blur(16px);
+            border-radius: 42px;
+            border: 1px solid rgba(100, 70, 220, 0.6);
+            padding: 2rem;
+            transition: all 0.3s;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            max-width: 1100px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .home-heading-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-top: 6vh;
+            text-align: center;
+            position: relative;
+            z-index: 5;
+            max-width: 90%;
+        }
+
+        .main-heading {
+            font-size: 3.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #9b59b6, #5dade2, #8e44ad, #7d3c98);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-family: 'Playfair Display', serif;
+            text-shadow: 0 0 15px rgba(100, 70, 220, 0.5);
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        .sub-tag {
+            font-size: 1.2rem;
+            color: #c39bd3;
+            letter-spacing: 3px;
+            font-weight: 300;
+            border-top: 1px solid rgba(93, 109, 226, 0.4);
+            padding-top: 1rem;
+            display: inline-block;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            margin-top: 30px;
+        }
+
+        .info-card {
+            background: rgba(35, 15, 65, 0.75);
+            border-radius: 28px;
+            padding: 20px;
+            border-left: 4px solid #5dade2;
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+        .info-card:hover { transform: translateY(-6px); background: rgba(70, 40, 120, 0.85); }
+        .info-card h3 { color: #a569bd; margin-bottom: 10px; font-size: 1.2rem; }
+        .info-card p { font-size: 0.9rem; line-height: 1.5; color: #e0d4f0; }
+        .info-card i { color: #5dade2 !important; }
+
+        .gold-btn {
+            background: linear-gradient(95deg, #6c3483, #5dade2);
+            border: none;
+            padding: 14px 28px;
+            border-radius: 40px;
+            font-weight: 700;
+            color: #ffffff;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1rem;
+            box-shadow: 0 4px 12px rgba(93, 109, 226, 0.4);
+        }
+        .gold-btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 6px 20px rgba(93, 109, 226, 0.7);
+            background: linear-gradient(95deg, #7d3c98, #6c8dee);
+        }
+
+        .class-buttons {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+        .class-btn {
+            background: rgba(60, 30, 100, 0.8);
+            border: 1px solid #5dade2;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #d2b4de;
+            font-size: 0.95rem;
+        }
+        .class-btn.active, .class-btn:hover {
+            background: #5dade2;
+            color: #0a0215;
+            border-color: #8e44ad;
+        }
+
+        .voice-assist {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 64px;
+            height: 64px;
+            background: radial-gradient(circle, #5dade2, #6c3483);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 60;
+            box-shadow: 0 0 25px rgba(93, 109, 226, 0.9);
+            transition: all 0.2s;
+            animation: softPulse 2s infinite;
+        }
+        @keyframes softPulse {
+            0% { box-shadow: 0 0 0 0 rgba(93, 109, 226, 0.6);}
+            70% { box-shadow: 0 0 0 18px rgba(93, 109, 226, 0);}
+            100% { box-shadow: 0 0 0 0 rgba(93, 109, 226, 0);}
+        }
+        .voice-assist.active {
+            background: radial-gradient(circle, #e67e22, #c0392b);
+            animation: voicePulse 0.8s infinite alternate;
+        }
+        @keyframes voicePulse {
+            from { transform: scale(1); box-shadow: 0 0 20px #ffaa44; }
+            to { transform: scale(1.08); box-shadow: 0 0 35px #ffdd88; }
+        }
+        .fa-microphone { font-size: 30px; color: #ffffff; }
+
+        .voice-toast {
+            position: fixed;
+            bottom: 110px;
+            right: 30px;
+            background: rgba(25, 15, 45, 0.55);
+            backdrop-filter: blur(16px);
+            border-radius: 32px;
+            padding: 14px 24px;
+            color: #ffffff;
+            font-weight: 500;
+            font-size: 0.9rem;
+            letter-spacing: 0.3px;
+            z-index: 65;
+            pointer-events: none;
+            font-family: 'Inter', sans-serif;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-top: 1px solid rgba(255, 255, 255, 0.4);
+            border-left: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25), 0 0 0 0.5px rgba(255, 255, 255, 0.1) inset;
+            animation: voiceToastFloat 3s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards, softGlowPulse 2.5s ease-in-out infinite;
+            transform-origin: right bottom;
+            white-space: normal;
+            word-break: break-word;
+            line-height: 1.4;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+        
+        @keyframes voiceToastFloat {
+            0% { opacity: 0; transform: translateX(40px) scale(0.92); backdrop-filter: blur(8px); }
+            15% { opacity: 1; transform: translateX(0) scale(1); backdrop-filter: blur(16px); }
+            85% { opacity: 1; transform: translateX(0) scale(1); backdrop-filter: blur(16px); }
+            100% { opacity: 0; transform: translateX(30px) scale(0.96); backdrop-filter: blur(8px); visibility: hidden; }
+        }
+        
+        @keyframes softGlowPulse {
+            0% { box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25), 0 0 0 0 rgba(147, 112, 219, 0.3), 0 0 0 0.5px rgba(255,255,255,0.1) inset; border-color: rgba(255, 255, 255, 0.25); }
+            50% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 0 0 12px 2px rgba(147, 112, 219, 0.4), 0 0 0 0.5px rgba(255,255,255,0.2) inset; border-color: rgba(255, 255, 255, 0.4); }
+            100% { box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25), 0 0 0 0 rgba(147, 112, 219, 0.3), 0 0 0 0.5px rgba(255,255,255,0.1) inset; border-color: rgba(255, 255, 255, 0.25); }
+        }
+        
+        .voice-toast i {
+            margin-right: 10px;
+            font-size: 1rem;
+            color: #d8b4fe;
+            filter: drop-shadow(0 0 4px rgba(216, 180, 254, 0.6));
+        }
+        
+        @media (max-width: 550px) {
+            .voice-toast {
+                bottom: 95px;
+                right: 20px;
+                padding: 10px 18px;
+                font-size: 0.75rem;
+                max-width: 85vw;
+                border-radius: 28px;
+            }
+            .voice-toast i {
+                font-size: 0.85rem;
+                margin-right: 8px;
+            }
+        }
+
+        input, textarea {
+            font-size: 16px;
+        }
+        @media (max-width: 550px) {
+            input, textarea { font-size: 14px; padding: 12px !important; }
+            .faculty-modal-content { padding: 30px 20px; }
+            .faculty-modal-img { width: 110px; height: 110px; }
+            .faculty-modal-name { font-size: 1.4rem; }
+        }
+
+        .premium-gallery-section {
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+            position: relative;
+            padding: 20px 0 40px 0;
+        }
+        
+        .gallery-track-container {
+            width: 100%;
+            overflow: visible;
+            position: relative;
+            cursor: grab;
+            user-select: none;
+        }
+        
+        .gallery-track-container:active {
+            cursor: grabbing;
+        }
+        
+        .gallery-track {
+            display: flex;
+            gap: 20px;
+            will-change: transform;
+            transition: transform 0.08s linear;
+        }
+        
+        .gallery-item {
+            flex-shrink: 0;
+            width: 260px;
+            height: 300px;
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(93, 109, 226, 0.3);
+        }
+        
+        @media (max-width: 900px) {
+            .gallery-item {
+                width: 220px;
+                height: 260px;
+            }
+            .gallery-track {
+                gap: 16px;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .gallery-item {
+                width: 180px;
+                height: 220px;
+            }
+            .gallery-track {
+                gap: 12px;
+            }
+        }
+        
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .gallery-item:hover img {
+            transform: scale(1.05);
+        }
+        
+        .gallery-item-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(25, 10, 50, 0.95), rgba(35, 12, 60, 0.7), transparent);
+            backdrop-filter: blur(6px);
+            padding: 14px 12px 10px;
+            transition: transform 0.3s ease;
+        }
+        
+        .gallery-item:hover .gallery-item-overlay {
+            transform: translateY(-3px);
+        }
+        
+        .gallery-item-overlay h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            font-family: 'Playfair Display', serif;
+            background: linear-gradient(135deg, #d8b4fe, #a78bfa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .gallery-item-overlay p {
+            font-size: 0.7rem;
+            color: #c4b5fd;
+            opacity: 0.9;
+        }
+        
+        .gallery-section-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .gallery-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 44px;
+            height: 44px;
+            background: rgba(35, 15, 70, 0.65);
+            backdrop-filter: blur(12px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            border: 1px solid rgba(93, 109, 226, 0.6);
+            color: #c4b5fd;
+            font-size: 20px;
+            pointer-events: auto;
+        }
+        
+        .gallery-nav-btn:hover {
+            background: rgba(93, 109, 226, 0.5);
+            border-color: #a78bfa;
+            transform: translateY(-50%) scale(1.05);
+            color: #ffffff;
+        }
+        
+        .gallery-nav-left {
+            left: 15px;
+        }
+        
+        .gallery-nav-right {
+            right: 15px;
+        }
+        
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 22px;
+            margin-top: 20px;
+        }
+        
+        .event-card {
+            background: rgba(35, 15, 65, 0.75);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: transform 0.2s;
+            cursor: pointer;
+            border: 1px solid rgba(93, 109, 226, 0.3);
+        }
+        .event-card:hover { transform: translateY(-5px); background: rgba(70, 40, 120, 0.85); }
+        .event-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+        .event-card .event-info {
+            padding: 14px;
+        }
+        .event-card h3 { color: #a569bd; margin-bottom: 6px; font-size: 1rem; }
+        .event-card p { font-size: 0.8rem; color: #e0d4f0; }
+        .event-card i { color: #5dade2; margin-right: 8px; }
+        
+        .faculty-card img {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 10px;
+            border: 2px solid #5dade2;
+        }
+        
+        .faculty-card h3 {
+            font-size: 1rem;
+        }
+        
+        .faculty-card p {
+            font-size: 0.8rem;
+        }
+        
+        .faculty-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 5, 25, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        
+        .faculty-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .faculty-modal-content {
+            background: rgba(35, 12, 60, 0.85);
+            backdrop-filter: blur(16px);
+            border-radius: 48px;
+            border: 1px solid rgba(93, 109, 226, 0.6);
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.5);
+        }
+        
+        .faculty-modal.active .faculty-modal-content {
+            transform: scale(1);
+        }
+        
+        .faculty-modal-img {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #5dade2;
+            margin-bottom: 20px;
+        }
+        
+        .faculty-modal-name {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #d8b4fe, #a78bfa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+        }
+        
+        .faculty-modal-designation {
+            font-size: 0.95rem;
+            color: #a569bd;
+            letter-spacing: 1px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid rgba(93, 109, 226, 0.3);
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+        
+        .faculty-modal-message {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #e0d4f0;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+        
+        .faculty-modal-close {
+            background: linear-gradient(95deg, #6c3483, #5dade2);
+            border: none;
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 600px) {
+            .glass-card {
+                padding: 1.5rem;
+            }
+            .section-title {
+                font-size: 2.2rem;
+            }
+            .main-heading {
+                font-size: 2.5rem;
+            }
+            .grid-3 {
+                gap: 18px;
+            }
+            .menu-close-btn {
+                top: 20px;
+                right: 24px;
+                width: 44px;
+                height: 44px;
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="canvas-container"></div>
+<div class="vignette"></div>
+<div class="ui-overlay"></div>
+
+<!-- Glitter Trail Canvas for refined golden mouse effect (Only cursor follow, no background particles) -->
+<canvas id="glitter-trail-canvas"></canvas>
+
+<div class="brand-bar">
+    <img src="https://www.rdcollege.in/rd.jpg" alt="RD Logo" class="brand-logo" onerror="this.style.display='none'">
+    <div class="brand-title">RD COLLEGE OF EDUCATION</div>
+</div>
+
+<div class="menu-trigger" id="menuBtn">
+    <i class="fas fa-bars menu-icon"></i>
+</div>
+
+<div class="menu-overlay" id="menuOverlay">
+    <div class="menu-close-btn" id="menuCloseBtn">
+        <i class="fas fa-times"></i>
+    </div>
+    <div class="menu-grid" id="menuGrid">
+        <div class="menu-card" data-section="0"><i class="fas fa-home"></i><span>HOME</span></div>
+        <div class="menu-card" data-section="1"><i class="fas fa-university"></i><span>ABOUT</span></div>
+        <div class="menu-card" data-section="2"><i class="fas fa-chalkboard-user"></i><span>COURSES</span></div>
+        <div class="menu-card" data-section="3"><i class="fas fa-images"></i><span>GALLERY</span></div>
+        <div class="menu-card" data-section="4"><i class="fas fa-eye"></i><span>VISION</span></div>
+        <div class="menu-card" data-section="5"><i class="fas fa-calendar-alt"></i><span>EVENTS</span></div>
+        <div class="menu-card" data-section="6"><i class="fas fa-chalkboard"></i><span>FACULTY</span></div>
+        <div class="menu-card" data-section="7"><i class="fas fa-briefcase"></i><span>PLACEMENTS</span></div>
+        <div class="menu-card" data-section="8"><i class="fas fa-envelope"></i><span>CONTACT</span></div>
+    </div>
+</div>
+
+<div id="voiceBtn" class="voice-assist"><i class="fas fa-microphone"></i></div>
+
+<div class="sections-wrapper">
+    <section class="section active" id="section-0">
+        <div class="home-heading-wrapper">
+            <h1 class="main-heading">RD COLLEGE OF EDUCATION</h1>
+            <div class="sub-tag">EXCELLENCE • INNOVATION • EMPOWERMENT</div>
+        </div>
+    </section>
+
+    <section class="section" id="section-1">
+        <div class="glass-card" style="width: 100%; display: flex; gap: 2rem; align-items: center; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 250px;">
+                <h2 class="section-title" style="margin-top: 0;">About RD</h2>
+                <p style="font-size: 1rem; line-height: 1.6; margin-bottom: 1.5rem; color: #e0e0e0;">
+                    Welcome to <strong>RD Institute</strong> — where excellence meets innovation. 
+                    Established with a vision to transform education, we blend <strong>world-class pedagogy</strong> 
+                    with a <strong>research-driven curriculum</strong> spread across a sprawling <strong>50+ acre campus</strong>.
+                </p>
+                <div style="background: rgba(93, 109, 226, 0.12); padding: 1rem; border-radius: 12px; border-left: 4px solid #5dade2;">
+                    <p style="margin: 0; font-style: italic; font-size: 0.9rem; color: #a569bd;">
+                        "Empowering minds, building tomorrow — since 1995"
+                    </p>
+                </div>
+            </div>
+            <div style="flex: 0.8; min-width: 200px; text-align: center;">
+                <img src="assets/images/gallery9.png" 
+                     alt="RD Institute Campus" 
+                     style="width: 100%; max-width: 320px; border-radius: 24px; box-shadow: 0 20px 35px -10px rgba(0,0,0,0.3); object-fit: cover; aspect-ratio: 4 / 5; border: 1px solid rgba(93, 109, 226, 0.5); background: transparent;">
+                <p style="font-size: 0.75rem; margin-top: 0.5rem; color: #a569bd;">~ Our 50+ acre green campus ~</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="section-2">
+        <div class="glass-card" style="width: 100%;">
+            <h2 class="section-title">Academic Programs</h2>
+            <div class="class-buttons">
+                <div class="class-btn active" data-course="bed">B.Ed</div>
+                <div class="class-btn" data-course="mEd">M.Ed (upcoming)</div>
+            </div>
+            <div id="courseDetail" class="info-card" style="background: #1a0a2ea0;">
+                <h3 id="courseName" style="color: #a569bd;">B.Ed Program</h3>
+                <p id="courseDesc" style="color: #ffffff; line-height: 1.8;">The B.Ed Program is approved by NCTE and recognized nationally. The course includes practice teaching and school internships for hands-on experience. Duration: 2 years (4 semesters).</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="section-3">
+        <div class="premium-gallery-section" style="width: 100%; position: relative;">
+            <div class="gallery-section-title">
+                <h2 class="section-title" style="margin-bottom: 0.5rem;">Campus Gallery</h2>
+                <p style="color: #c4b5fd; letter-spacing: 1px;">Experience Excellence Through Frames</p>
+            </div>
+            <div class="gallery-nav-btn gallery-nav-left" id="galleryNavLeft">
+                <i class="fas fa-chevron-left"></i>
+            </div>
+            <div class="gallery-nav-btn gallery-nav-right" id="galleryNavRight">
+                <i class="fas fa-chevron-right"></i>
+            </div>
+            <div class="gallery-track-container" id="galleryTrackContainer">
+                <div class="gallery-track" id="galleryTrack"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="section-4">
+        <div class="glass-card" style="width: 100%; text-align: center;">
+            <h2 class="section-title">Vision & Mission</h2>
+            <div class="grid-3">
+                <div class="info-card"><i class="fas fa-eye" style="font-size: 2rem;"></i><h3>Vision</h3><p>Center of excellence in teacher education fostering global competencies.</p></div>
+                <div class="info-card"><i class="fas fa-bullseye" style="font-size: 2rem;"></i><h3>Mission</h3><p>Empower educators through innovative teaching and research.</p></div>
+                <div class="info-card"><i class="fas fa-hand-sparkles" style="font-size: 2rem;"></i><h3>Core Values</h3><p>Integrity, Inclusion, Innovation, Excellence.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="section-5">
+        <div class="glass-card" style="width: 100%;">
+            <h2 class="section-title">Upcoming Events</h2>
+            <div class="events-grid" id="eventsGrid">
+                <div class="event-card">
+                    <img src="assets/images/sports1.jpeg" alt="Symposium">
+                    <div class="event-info">
+                        <i class="fas fa-trophy"></i>
+                        <h3>National Symposium</h3>
+                        <p>Dec 15 - Annual academic conference</p>
+                    </div>
+                </div>
+                <div class="event-card">
+                    <img src="assets/images/Cdance1.jpg" alt="Cultural Fest">
+                    <div class="event-info">
+                        <i class="fas fa-music"></i>
+                        <h3>Cultural Fest</h3>
+                        <p>Jan 10-12 - Vibrant celebrations</p>
+                    </div>
+                </div>
+                <div class="event-card">
+                    <img src="assets/images/gallery4.png" alt="Research Conclave">
+                    <div class="event-info">
+                        <i class="fas fa-book"></i>
+                        <h3>Research Conclave</h3>
+                        <p>Feb 5 - Research presentations</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="section-6">
+        <div class="glass-card" style="width: 100%;">
+            <h2 class="section-title">Leadership & Faculty</h2>
+            <div class="grid-3" id="facultyGrid">
+                <div class="info-card faculty-card" data-faculty="founder">
+                    <img src="assets/images/Chairman.jpg" style="width: 75px; height: 75px; border-radius: 50%; object-fit: cover; margin-bottom: 12px; border: 2px solid #5dade2;" onerror="this.src='https://placehold.co/80'">
+                    <h3>Mr. D. Senthil Kumar</h3>
+                    <p>Founder</p>
+                </div>
+                <div class="info-card faculty-card" data-faculty="ceo">
+                    <img src="assets/images/Radha mam.jpg" style="width: 75px; height: 75px; border-radius: 50%; object-fit: cover; margin-bottom: 12px; border: 2px solid #5dade2;" onerror="this.src='https://placehold.co/80'">
+                    <h3>Mrs. S. Radha Senthil Kumar</h3>
+                    <p>CEO</p>
+                </div>
+                <div class="info-card faculty-card" data-faculty="principal">
+                    <img src="assets/images/Principal sir.jpg" style="width: 75px; height: 75px; border-radius: 50%; object-fit: cover; margin-bottom: 12px; border: 2px solid #5dade2;" onerror="this.src='https://placehold.co/80'">
+                    <h3>Dr. K. Gopalakrishnan</h3>
+                    <p>Principal</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="section-7">
+        <div class="glass-card" style="width: 100%; text-align: center;">
+            <h2 class="section-title">🌟 PLACEMENT CELL 🌟</h2>
+            <p style="font-size: 1rem; color: #a569bd;">Top Recruiters: Infosys, TCS, Wipro, Google Edu & more. 95% Placement Record.</p>
+            <button class="gold-btn" id="hotspotBtn" style="margin-top: 25px;"><i class="fas fa-external-link-alt"></i> EXPLORE PORTAL</button>
+        </div>
+    </section>
+
+    <section class="section" id="section-8">
+        <div class="glass-card" style="width: 100%;">
+            <h2 class="section-title">Connect With Us</h2>
+            <div class="grid-3">
+                <div class="info-card"><i class="fas fa-map-marker-alt"></i><h3>Address</h3><p>RD College of Education, Erode, TN</p></div>
+                <div class="info-card"><i class="fas fa-phone-alt"></i><h3>Phone</h3><p>+91 73737 47474</p></div>
+                <div class="info-card"><i class="fas fa-envelope"></i><h3>Email</h3><p>info@rdcollege.edu.in</p></div>
+            </div>
+            <form id="contactForm" style="margin-top: 25px; display: flex; flex-direction: column; gap: 15px;">
+                <input type="text" placeholder="Your Name" style="background: #2a0f3aaa; border: 1px solid #5dade280; padding: 12px; border-radius: 40px; color: white;">
+                <input type="email" placeholder="Email" style="background: #2a0f3aaa; border: 1px solid #5dade280; padding: 12px; border-radius: 40px; color: white;">
+                <textarea placeholder="Message" rows="3" style="background: #2a0f3aaa; border: 1px solid #5dade280; padding: 12px; border-radius: 20px; color: white;"></textarea>
+                <button type="submit" class="gold-btn" style="width: fit-content;">Send Message</button>
+            </form>
+        </div>
+    </section>
+</div>
+
+<div id="facultyModal" class="faculty-modal">
+    <div class="faculty-modal-content">
+        <img id="modalImg" class="faculty-modal-img" src="" alt="">
+        <h3 id="modalName" class="faculty-modal-name"></h3>
+        <div id="modalDesignation" class="faculty-modal-designation"></div>
+        <p id="modalMessage" class="faculty-modal-message"></p>
+        <button class="faculty-modal-close" id="closeModalBtn">Close</button>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+
+<script>
+    // 3D Scene Setup - Clean without background particles (removed all floating particles)
+    (function() {
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0a0218);
+        scene.fog = new THREE.FogExp2(0x0a0218, 0.003);
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 2000);
+        camera.position.set(0, 3.2, 11.5);
+        camera.lookAt(0, 0.2, 0);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+        
+        const ambientLight = new THREE.AmbientLight(0x332a44, 0.68);
+        scene.add(ambientLight);
+        const mainLight = new THREE.DirectionalLight(0xffddbb, 1.25);
+        mainLight.position.set(4, 6, 5);
+        mainLight.castShadow = true;
+        scene.add(mainLight);
+        const fillLight = new THREE.PointLight(0xaa88aa, 0.7);
+        fillLight.position.set(2, 2, 4);
+        scene.add(fillLight);
+        const backRim = new THREE.PointLight(0x8866aa, 0.55);
+        backRim.position.set(-2.5, 1.8, -6);
+        scene.add(backRim);
+        const gentleFill = new THREE.PointLight(0xccaa99, 0.6);
+        gentleFill.position.set(0, 1.5, 4.5);
+        scene.add(gentleFill);
+        
+        const logoGroup = new THREE.Group();
+        const customLogoTexture = new THREE.TextureLoader().load('assets/images/rd clg.png');
+        const logoPlaneGeo = new THREE.PlaneGeometry(3.2, 3.2);
+        const logoMaterial = new THREE.MeshStandardMaterial({ 
+            map: customLogoTexture, transparent: true, side: THREE.DoubleSide,
+            emissive: 0x000000, emissiveIntensity: 0, metalness: 0.08, roughness: 0.55, color: 0xffffff
+        });
+        const logoPlane = new THREE.Mesh(logoPlaneGeo, logoMaterial);
+        logoGroup.add(logoPlane);
+        scene.add(logoGroup);
+        
+        const canvasTex = document.createElement('canvas');
+        canvasTex.width = 512;
+        canvasTex.height = 64;
+        const ctxTex = canvasTex.getContext('2d');
+        const gradTex = ctxTex.createLinearGradient(0, 0, canvasTex.width, 0);
+        gradTex.addColorStop(0, '#9b59b6');
+        gradTex.addColorStop(0.25, '#c084fc');
+        gradTex.addColorStop(0.5, '#d946ef');
+        gradTex.addColorStop(0.75, '#f0a3ff');
+        gradTex.addColorStop(1, '#a855f7');
+        ctxTex.fillStyle = gradTex;
+        ctxTex.fillRect(0, 0, canvasTex.width, canvasTex.height);
+        const gradientTexture = new THREE.CanvasTexture(canvasTex);
+        gradientTexture.wrapS = THREE.RepeatWrapping;
+        gradientTexture.wrapT = THREE.RepeatWrapping;
+        gradientTexture.repeat.set(2, 1);
+        
+        const ringMatEnhanced = new THREE.MeshStandardMaterial({ 
+            map: gradientTexture,
+            color: 0xffffff,
+            metalness: 0.88,
+            roughness: 0.22,
+            emissive: 0x4a1c6e,
+            emissiveIntensity: 0.32,
+            transparent: true
+        });
+        
+        const ringGeoEnhanced = new THREE.TorusGeometry(1.85, 0.035, 128, 400);
+        const ring1 = new THREE.Mesh(ringGeoEnhanced, ringMatEnhanced);
+        ring1.rotation.x = Math.PI / 2;
+        scene.add(ring1);
+        
+        const ring2 = new THREE.Mesh(ringGeoEnhanced, ringMatEnhanced.clone());
+        ring2.rotation.z = Math.PI / 3.2;
+        ring2.rotation.x = 0.9;
+        scene.add(ring2);
+        
+        let textureOffset = 0;
+        
+        // NO background particles - removed completely for clean dark background
+        
+        function animate3D() { 
+            requestAnimationFrame(animate3D); 
+            textureOffset += 0.002;
+            if (ring1.material.map) ring1.material.map.offset.x = textureOffset;
+            if (ring2.material.map) ring2.material.map.offset.x = textureOffset;
+            ring1.rotation.z += 0.009; 
+            ring1.rotation.y += 0.006; 
+            ring2.rotation.x += 0.008; 
+            ring2.rotation.y += 0.007; 
+            camera.lookAt(0, 0.3, 0); 
+            renderer.render(scene, camera); 
+        }
+        animate3D();
+        window.addEventListener('resize', () => { 
+            camera.aspect = window.innerWidth / window.innerHeight; 
+            camera.updateProjectionMatrix(); 
+            renderer.setSize(window.innerWidth, window.innerHeight); 
+        });
+    })();
+    
+    // ==================== REFINED GOLDEN GLITTER TRAIL (Cursor only - No background particles) ====================
+    const trailCanvas = document.getElementById('glitter-trail-canvas');
+    let trailCtx = null;
+    let particles = [];
+    let animationRunning = false;
+    let lastX = 0, lastY = 0;
+    
+    function initTrailCanvas() {
+        if (!trailCanvas) return;
+        trailCanvas.width = window.innerWidth;
+        trailCanvas.height = window.innerHeight;
+        trailCtx = trailCanvas.getContext('2d');
+        animationRunning = true;
+        animateTrail();
+    }
+    
+    // Add subtle golden sparkle ONLY at cursor position (not in background)
+    function addGoldenSparkle(x, y) {
+        // Limited to 1-2 particles per movement - subtle effect
+        const count = 1 + Math.floor(Math.random() * 2);
+        for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 0.3 + Math.random() * 0.8;
+            particles.push({
+                x: x + (Math.random() - 0.5) * 8,
+                y: y + (Math.random() - 0.5) * 8,
+                size: 1.2 + Math.random() * 2.5,
+                alpha: 0.6,
+                life: 0,
+                maxLife: 25 + Math.random() * 20,
+                vx: Math.cos(angle) * speed * 0.4,
+                vy: Math.sin(angle) * speed * 0.4,
+                color: `hsl(${45 + Math.random() * 15}, 85%, 60%)` // Soft golden
+            });
+        }
+    }
+    
+    function updateParticles() {
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.life++;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.alpha = Math.max(0, 0.55 * (1 - p.life / p.maxLife));
+            
+            if (p.life >= p.maxLife || p.alpha <= 0.03) {
+                particles.splice(i, 1);
+            }
+        }
+        
+        // Keep particle count very limited (max 50 particles)
+        if (particles.length > 50) {
+            particles.splice(0, particles.length - 40);
+        }
+    }
+    
+    function drawParticles() {
+        if (!trailCtx) return;
+        trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+        
+        for (const p of particles) {
+            const twinkle = 0.7 + 0.3 * Math.sin(Date.now() * 0.008 + p.life);
+            trailCtx.beginPath();
+            trailCtx.arc(p.x, p.y, p.size * (0.7 + 0.3 * twinkle), 0, Math.PI * 2);
+            trailCtx.fillStyle = p.color;
+            trailCtx.shadowBlur = 6;
+            trailCtx.shadowColor = `rgba(255, 200, 100, 0.4)`;
+            trailCtx.globalAlpha = p.alpha * twinkle;
+            trailCtx.fill();
+            
+            // Tiny bright core
+            trailCtx.beginPath();
+            trailCtx.arc(p.x - 0.5, p.y - 0.5, p.size * 0.3, 0, Math.PI * 2);
+            trailCtx.fillStyle = `rgba(255, 235, 180, 0.9)`;
+            trailCtx.fill();
+        }
+        trailCtx.globalAlpha = 1;
+        trailCtx.shadowBlur = 0;
+    }
+    
+    function animateTrail() {
+        updateParticles();
+        drawParticles();
+        if (animationRunning) {
+            requestAnimationFrame(animateTrail);
+        }
+    }
+    
+    // Mouse move event - add subtle golden sparkles only at cursor position
+    let mouseMoveThrottle = false;
+    let moveCounter = 0;
+    
+    document.addEventListener('mousemove', (e) => {
+        const mouseX = e.clientX;
+        const mouseY = e.clientY;
+        
+        if (!mouseMoveThrottle) {
+            mouseMoveThrottle = true;
+            addGoldenSparkle(mouseX, mouseY);
+            setTimeout(() => { mouseMoveThrottle = false; }, 16);
+        }
+        
+        const dx = mouseX - lastX;
+        const dy = mouseY - lastY;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist > 20 && moveCounter++ % 2 === 0) {
+            addGoldenSparkle(mouseX - dx * 0.2, mouseY - dy * 0.2);
+        }
+        
+        lastX = mouseX;
+        lastY = mouseY;
+    });
+    
+    // Touch support for mobile
+    document.addEventListener('touchmove', (e) => {
+        if (e.touches.length) {
+            const touchX = e.touches[0].clientX;
+            const touchY = e.touches[0].clientY;
+            if (!mouseMoveThrottle) {
+                mouseMoveThrottle = true;
+                addGoldenSparkle(touchX, touchY);
+                setTimeout(() => { mouseMoveThrottle = false; }, 20);
+            }
+        }
+    });
+    
+    window.addEventListener('resize', () => {
+        if (trailCanvas) {
+            trailCanvas.width = window.innerWidth;
+            trailCanvas.height = window.innerHeight;
+        }
+    });
+    
+    window.addEventListener('DOMContentLoaded', () => {
+        initTrailCanvas();
+    });
+    
+    // Voice functions (unchanged)
+    function showVoiceToast(message) {
+        let toast = document.createElement('div');
+        toast.className = 'voice-toast';
+        toast.innerHTML = `<i class="fas fa-microphone-alt"></i> ${message}`;
+        document.body.appendChild(toast);
+        setTimeout(() => { if(toast && toast.remove) toast.remove(); }, 2800);
+    }
+    
+    function speakMessage(text) {
+        if (!window.speechSynthesis) return;
+        let utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.95;
+        utterance.pitch = 1.1;
+        utterance.volume = 1;
+        let voices = window.speechSynthesis.getVoices();
+        if (voices.length === 0) {
+            window.speechSynthesis.onvoiceschanged = () => {
+                let updatedVoices = window.speechSynthesis.getVoices();
+                let femaleVoice = updatedVoices.find(voice => voice.name.toLowerCase().includes('female') || voice.name.toLowerCase().includes('samantha') || voice.name.toLowerCase().includes('zira'));
+                if (femaleVoice) utterance.voice = femaleVoice;
+                window.speechSynthesis.cancel();
+                window.speechSynthesis.speak(utterance);
+            };
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(utterance);
+            showVoiceToast(`🔊 "${text}"`);
+            return;
+        }
+        let femaleVoice = voices.find(voice => voice.name.toLowerCase().includes('female') || voice.name.toLowerCase().includes('samantha') || voice.name.toLowerCase().includes('zira') || voice.name.toLowerCase().includes('google uk female'));
+        if (!femaleVoice) femaleVoice = voices.find(voice => voice.lang === 'en-US') || voices[0];
+        if (femaleVoice) utterance.voice = femaleVoice;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utterance);
+        showVoiceToast(`${text}`);
+    }
+    
+    let currentIdx = 0;
+    const sections = document.querySelectorAll('.section');
+    const total = sections.length;
+    let isScrolling = false;
+    
+    function activateSection(index, fromVoice = false) {
+        if (isScrolling || index === currentIdx) return;
+        if (index < 0 || index >= total) return;
+        isScrolling = true;
+        sections[currentIdx].classList.remove('active');
+        sections[index].classList.add('active');
+        currentIdx = index;
+        setTimeout(() => { isScrolling = false; }, 700);
+        const sectionNames = ["Home", "About", "Courses", "Gallery", "Vision", "Events", "Faculty", "Placements", "Contact"];
+        let msg = `Navigated to ${sectionNames[index]} section.`;
+        if (index === 0) msg = "Welcome to RD College of Education home.";
+        if (index === 1) msg = "About RD College: Excellence in teacher education.";
+        if (index === 2) msg = "Courses: B.Ed and upcoming M.Ed programs.";
+        if (index === 3) msg = "Gallery showcasing our campus.";
+        if (index === 4) msg = "Our Vision and Mission for future leaders.";
+        if (index === 5) msg = "Upcoming events and festivals.";
+        if (index === 6) msg = "Faculty and leadership team.";
+        if (index === 7) msg = "Placement cell with top recruiters.";
+        if (index === 8) msg = "Contact and enquiry details.";
+        speakMessage(msg);
+    }
+    
+    window.addEventListener('wheel', (e) => {
+        if (isScrolling) return;
+        const activeSection = sections[currentIdx];
+        const scrollTop = activeSection.scrollTop;
+        const scrollHeight = activeSection.scrollHeight;
+        const clientHeight = activeSection.clientHeight;
+        const isAtBottom = scrollTop + clientHeight >= scrollHeight - 8;
+        const isAtTop = scrollTop <= 8;
+        const delta = e.deltaY > 0 ? 1 : -1;
+        if (delta > 0) { 
+            if (isAtBottom && currentIdx < total - 1) { 
+                e.preventDefault(); 
+                activateSection(currentIdx + 1); 
+            } 
+        }
+        else if (delta < 0) { 
+            if (isAtTop && currentIdx > 0) { 
+                e.preventDefault(); 
+                activateSection(currentIdx - 1); 
+            } 
+        }
+    }, { passive: false });
+    
+    const menuBtn = document.getElementById('menuBtn');
+    const menuOverlay = document.getElementById('menuOverlay');
+    const menuCloseBtn = document.getElementById('menuCloseBtn');
+    
+    function closeMenuAndGoHome() {
+        menuOverlay.classList.remove('open');
+        if (currentIdx !== 0) {
+            activateSection(0, false);
+        }
+    }
+    
+    menuBtn.addEventListener('click', () => {
+        menuOverlay.classList.add('open');
+    });
+    
+    menuCloseBtn.addEventListener('click', () => {
+        closeMenuAndGoHome();
+    });
+    
+    menuOverlay.addEventListener('click', (e) => {
+        if (e.target === menuOverlay) {
+            closeMenuAndGoHome();
+        }
+    });
+    
+    document.querySelectorAll('.menu-card').forEach(card => {
+        card.addEventListener('click', () => {
+            const sectionIndex = parseInt(card.getAttribute('data-section'));
+            activateSection(sectionIndex, true);
+            menuOverlay.classList.remove('open');
+        });
+    });
+    
+    const courseBtns = document.querySelectorAll('.class-btn');
+    const courseName = document.getElementById('courseName');
+    const courseDesc = document.getElementById('courseDesc');
+    courseBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            courseBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            if (btn.getAttribute('data-course') === 'bed') {
+                courseName.innerText = 'B.Ed Program';
+                courseDesc.innerText = 'Two-year full-time B.Ed affiliated to TNTEU. Specializations in Science, Maths, English, Tamil & Social Science. Practice teaching & advanced pedagogy.';
+                speakMessage("B.Ed program selected.");
+            } else {
+                courseName.innerText = 'M.Ed Program (Launching Soon)';
+                courseDesc.innerText = 'Master of Education with research focus, innovative curriculum and leadership training. Coming 2026.';
+                speakMessage("M.Ed program launching soon.");
+            }
+        });
+    });
+    
+    document.getElementById('contactForm')?.addEventListener('submit', (e) => { e.preventDefault(); alert('✨ Message Sent! Our team will connect shortly. ✨'); speakMessage("Your message has been sent."); e.target.reset(); });
+    document.getElementById('hotspotBtn')?.addEventListener('click', () => { alert('🚀 Placement Portal: 100+ Companies & 500+ Offers in 2025!'); speakMessage("Placement portal: 100 plus companies."); });
+    
+    const voiceAssist = document.getElementById('voiceBtn');
+    let recognition = null;
+    let listening = false;
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+    function startListening() {
+        if (!SpeechRecognitionAPI) { alert("Voice not supported."); return; }
+        recognition = new SpeechRecognitionAPI();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.lang = 'en-US';
+        recognition.onresult = (event) => {
+            const cmd = event.results[0][0].transcript.toLowerCase().trim();
+            speakMessage(`You said: ${cmd}`);
+            if (cmd.includes('home')) activateSection(0, true);
+            else if (cmd.includes('about')) activateSection(1, true);
+            else if (cmd.includes('course')) activateSection(2, true);
+            else if (cmd.includes('gallery')) activateSection(3, true);
+            else if (cmd.includes('vision')) activateSection(4, true);
+            else if (cmd.includes('event')) activateSection(5, true);
+            else if (cmd.includes('faculty')) activateSection(6, true);
+            else if (cmd.includes('placement')) activateSection(7, true);
+            else if (cmd.includes('contact')) activateSection(8, true);
+            else { speakMessage("Command not recognized. Try Home, About, Courses, Gallery, Vision, Events, Faculty, Placements, or Contact."); }
+        };
+        recognition.onerror = (err) => { console.warn(err); speakMessage("Voice error."); stopVoice(); };
+        recognition.onend = () => { if (listening) recognition.start(); };
+        recognition.start();
+        listening = true;
+        voiceAssist.classList.add('active');
+        speakMessage("Voice assistant active. Say a command like Home or About.");
+    }
+    function stopVoice() { if (recognition) { recognition.onend = null; recognition.stop(); } listening = false; voiceAssist.classList.remove('active'); speakMessage("Voice deactivated."); }
+    voiceAssist.addEventListener('click', () => { if (listening) stopVoice(); else startListening(); });
+    
+    // Gallery Code (unchanged)
+    const galleryData = [
+        { src: "assets/images/college.jpeg", title: "Academic Block", desc: "State-of-the-art infrastructure" },
+        { src: "assets/images/gallery23.png", title: "Eco-friendly Campus", desc: "Fully equipped labs" },
+        { src: "assets/images/sports1.jpeg", title: "Sports Arena", desc: "Indoor & outdoor facilities" },
+        { src: "assets/images/gallery10.png", title: "Auditorium", desc: "1000+ seating capacity" },
+        { src: "assets/images/gallery4.png", title: "Smart Classrooms", desc: "Digital boards & modern tech" },
+        { src: "assets/images/lib4.jpg", title: "Central Library", desc: "Vast collection" },
+        { src: "assets/images/gallery9.png", title: "Campus Greens", desc: "Lush environment" },
+        { src: "assets/images/Cdance1.jpg", title: "Cultural Events", desc: "Vibrant student life" }
+    ];
+    
+    const track = document.getElementById('galleryTrack');
+    let isHovering = false;
+    let animationId = null;
+    let currentTransform = 0;
+    let velocity = 0.4;
+    
+    function createGalleryItems() {
+        track.innerHTML = '';
+        for (let repeat = 0; repeat < 3; repeat++) {
+            galleryData.forEach((item) => {
+                const galleryItem = document.createElement('div');
+                galleryItem.className = 'gallery-item';
+                galleryItem.innerHTML = `
+                    <img src="${item.src}" alt="${item.title}" loading="lazy">
+                    <div class="gallery-item-overlay">
+                        <h3>${item.title}</h3>
+                        <p>${item.desc}</p>
+                    </div>
+                `;
+                galleryItem.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const modalDiv = document.createElement('div');
+                    modalDiv.style.position = 'fixed'; modalDiv.style.top = '0'; modalDiv.style.left = '0'; modalDiv.style.width = '100%'; modalDiv.style.height = '100%';
+                    modalDiv.style.backgroundColor = 'rgba(0,0,0,0.95)'; modalDiv.style.zIndex = '1000'; modalDiv.style.display = 'flex'; modalDiv.style.alignItems = 'center';
+                    modalDiv.style.justifyContent = 'center'; modalDiv.style.cursor = 'pointer'; modalDiv.style.backdropFilter = 'blur(10px)';
+                    const largeImg = document.createElement('img');
+                    largeImg.src = item.src; largeImg.style.maxWidth = '90%'; largeImg.style.maxHeight = '90%'; largeImg.style.borderRadius = '16px';
+                    largeImg.style.border = '3px solid #5dade2'; largeImg.style.boxShadow = '0 0 50px rgba(93, 109, 226, 0.6)';
+                    const closeBtnDiv = document.createElement('div');
+                    closeBtnDiv.innerHTML = '✕'; closeBtnDiv.style.position = 'absolute'; closeBtnDiv.style.top = '30px'; closeBtnDiv.style.right = '40px';
+                    closeBtnDiv.style.fontSize = '40px'; closeBtnDiv.style.color = '#a569bd'; closeBtnDiv.style.cursor = 'pointer'; closeBtnDiv.style.fontWeight = 'bold';
+                    modalDiv.appendChild(largeImg); modalDiv.appendChild(closeBtnDiv); document.body.appendChild(modalDiv);
+                    modalDiv.addEventListener('click', () => modalDiv.remove());
+                    closeBtnDiv.addEventListener('click', (e) => { e.stopPropagation(); modalDiv.remove(); });
+                });
+                track.appendChild(galleryItem);
+            });
+        }
+    }
+    
+    function getTotalWidth() {
+        const items = document.querySelectorAll('.gallery-item');
+        if (items.length === 0) return 0;
+        const firstItem = items[0];
+        const gap = 20;
+        const itemWidth = firstItem.offsetWidth;
+        return items.length * (itemWidth + gap) - gap;
+    }
+    
+    function navigateLeft() {
+        const singleSetWidth = getTotalWidth() / 3;
+        const itemWidth = document.querySelector('.gallery-item')?.offsetWidth || 260;
+        const gap = 20;
+        const oneCardWidth = itemWidth + gap;
+        currentTransform += oneCardWidth;
+        if (currentTransform > 0) {
+            currentTransform = -singleSetWidth + (currentTransform - singleSetWidth);
+        }
+        track.style.transform = `translateX(${currentTransform}px)`;
+    }
+    
+    function navigateRight() {
+        const singleSetWidth = getTotalWidth() / 3;
+        const itemWidth = document.querySelector('.gallery-item')?.offsetWidth || 260;
+        const gap = 20;
+        const oneCardWidth = itemWidth + gap;
+        currentTransform -= oneCardWidth;
+        if (Math.abs(currentTransform) >= singleSetWidth) {
+            currentTransform += singleSetWidth;
+        }
+        track.style.transform = `translateX(${currentTransform}px)`;
+    }
+    
+    function animateScroll() {
+        if (!track) return;
+        if (!isHovering) {
+            currentTransform -= velocity;
+            const totalWidth = getTotalWidth();
+            const singleSetWidth = totalWidth / 3;
+            if (Math.abs(currentTransform) >= singleSetWidth) {
+                currentTransform += singleSetWidth;
+            }
+            track.style.transform = `translateX(${currentTransform}px)`;
+        }
+        animationId = requestAnimationFrame(animateScroll);
+    }
+    
+    function setupGallery() {
+        createGalleryItems();
+        setTimeout(() => {
+            const totalWidth = getTotalWidth();
+            const singleSetWidth = totalWidth / 3;
+            currentTransform = -singleSetWidth;
+            track.style.transform = `translateX(${currentTransform}px)`;
+        }, 100);
+        
+        const containerElem = document.getElementById('galleryTrackContainer');
+        containerElem.addEventListener('mouseenter', () => { isHovering = true; });
+        containerElem.addEventListener('mouseleave', () => { isHovering = false; });
+        containerElem.addEventListener('touchstart', () => { isHovering = true; });
+        containerElem.addEventListener('touchend', () => { isHovering = false; });
+        
+        const leftBtn = document.getElementById('galleryNavLeft');
+        const rightBtn = document.getElementById('galleryNavRight');
+        leftBtn.addEventListener('click', (e) => { e.stopPropagation(); navigateLeft(); });
+        rightBtn.addEventListener('click', (e) => { e.stopPropagation(); navigateRight(); });
+        
+        animateScroll();
+        
+        window.addEventListener('resize', () => {
+            const totalWidth = getTotalWidth();
+            const singleSetWidth = totalWidth / 3;
+            currentTransform = -singleSetWidth;
+            track.style.transform = `translateX(${currentTransform}px)`;
+        });
+    }
+    
+    setupGallery();
+    
+    // Faculty Modal Functionality
+    const modal = document.getElementById('facultyModal');
+    const modalImg = document.getElementById('modalImg');
+    const modalName = document.getElementById('modalName');
+    const modalDesignation = document.getElementById('modalDesignation');
+    const modalMessage = document.getElementById('modalMessage');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    
+    const facultyData = {
+        founder: {
+            img: "assets/images/Chairman.jpg",
+            name: "Mr. D. Senthil Kumar",
+            designation: "Founder",
+            message: "Education should be accessible to every student. With a vision to create future educators and leaders, RD College continues to empower young minds through quality learning and strong values."
+        },
+        ceo: {
+            img: "assets/images/Radha mam.jpg",
+            name: "Mrs. S. Radha Senthil Kumar",
+            designation: "CEO",
+            message: "RD College strives towards excellence in education by nurturing creativity, individuality, leadership and overall student development, helping every learner become a confident mentor of tomorrow."
+        },
+        principal: {
+            img: "assets/images/Principal sir.jpg",
+            name: "Dr. K. Gopalakrishnan",
+            designation: "Principal",
+            message: "Our institution focuses on academic excellence, discipline and holistic growth. We encourage students to develop knowledge, confidence, ethics and leadership skills for a successful future."
+        }
+    };
+    
+    function openFacultyModal(facultyKey) {
+        const data = facultyData[facultyKey];
+        if (!data) return;
+        modalImg.src = data.img;
+        modalName.textContent = data.name;
+        modalDesignation.textContent = data.designation;
+        modalMessage.textContent = data.message;
+        modal.classList.add('active');
+    }
+    
+    function closeModal() {
+        modal.classList.remove('active');
+    }
+    
+    document.querySelectorAll('.faculty-card').forEach(card => {
+        card.addEventListener('click', () => {
+            const facultyType = card.getAttribute('data-faculty');
+            openFacultyModal(facultyType);
+        });
+    });
+    
+    closeModalBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+</script>
+</body>
+</html>
